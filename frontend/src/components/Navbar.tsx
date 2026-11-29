@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useIdentityProfile } from "@/lib/nanny-operations";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useConversations } from "@/lib/messages";
+import { usePresence } from "@/lib/presence";
 
 const links = [
   { to: "/discover", label: "Find a nanny" },
@@ -20,7 +21,17 @@ const links = [
 ] as const;
 
 export function Navbar() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout: endSession } = useAuth();
+  const { goOffline } = usePresence();
+  // Go offline while still signed in, so the server forgets the position at once.
+  const logout = async () => {
+    await goOffline();
+    endSession();
+  };
+  const roleLinks =
+    user?.role === "nanny"
+      ? ([{ to: "/jobs", label: "Find jobs" }, links[1], links[2]] as const)
+      : ([{ to: "/request", label: "Request care" }, ...links] as const);
   const { data: identityProfile } = useIdentityProfile(user?.role);
   const { data: conversations = [] } = useConversations(Boolean(user && !user.is_staff));
   const unreadMessages = conversations.reduce((total, conversation) => total + conversation.unread_count, 0);
@@ -32,7 +43,7 @@ export function Navbar() {
         <Logo />
 
         <nav className="hidden items-center gap-1 md:flex">
-          {links.map((l) => (
+          {roleLinks.map((l) => (
             <Button key={l.to} asChild variant="ghost" size="sm">
               <Link to={l.to} activeProps={{ className: "text-primary font-semibold" }}>
                 {l.label}
@@ -82,7 +93,7 @@ export function Navbar() {
           </SheetTrigger>
           <SheetContent side="right" className="w-72">
             <div className="mt-8 flex flex-col gap-2">
-              {links.map((l) => (
+              {roleLinks.map((l) => (
                 <SheetClose asChild key={l.to}>
                   <Button asChild variant="ghost" className="justify-start">
                     <Link to={l.to}>

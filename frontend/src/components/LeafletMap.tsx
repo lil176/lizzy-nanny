@@ -26,8 +26,9 @@ function dropPin(color: string, symbol: string) {
 }
 
 function markerIcon(L: LeafletLib, marker: MapMarker) {
-  if (marker.kind === "nanny" && marker.price != null) {
-    const background = marker.selected ? HIGHLIGHT : PRIMARY;
+  if (marker.price != null) {
+    const base = marker.kind === "parent" ? HOME : PRIMARY;
+    const background = marker.selected ? HIGHLIGHT : base;
     return L.divIcon({
       className: "",
       html: `<div style="background:${background};color:white;font-family:Poppins,sans-serif;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);border:2px solid white;transform:scale(${marker.selected ? 1.15 : 1})">$${Number(marker.price)}/hr</div>`,
@@ -59,12 +60,14 @@ export function LeafletMap({
   zoom = 12,
   routeLine,
   className = "h-full w-full",
+  onPick,
 }: {
   markers: MapMarker[];
   center: [number, number];
   zoom?: number;
   routeLine?: [number, number][];
   className?: string;
+  onPick?: (latitude: number, longitude: number) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
@@ -122,6 +125,19 @@ export function LeafletMap({
     // The map is created once; later prop changes are applied by the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !onPick) return;
+    const handle = (event: Leaflet.LeafletMouseEvent) => {
+      const point = event.latlng.wrap();
+      onPick(point.lat, point.lng);
+    };
+    map.on("click", handle);
+    return () => {
+      map.off("click", handle);
+    };
+  }, [lib, onPick]);
 
   useEffect(() => {
     const map = mapRef.current;

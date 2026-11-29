@@ -286,6 +286,14 @@ function ParentDashboard() {
                 </AlertDialog>
               )}
 
+              {["accepted", "in_progress"].includes(booking.status) && (
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/track/$id" params={{ id: String(booking.id) }}>
+                    Track
+                  </Link>
+                </Button>
+              )}
+
               {/* Messaging button */}
               {["accepted", "in_progress", "completed"].includes(
                 booking.status

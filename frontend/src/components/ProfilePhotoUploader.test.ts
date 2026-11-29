@@ -9,6 +9,6 @@ describe("profile photo client validation", () => {
 
   it("rejects unsupported files and oversized images", () => {
     expect(profilePhotoValidation({ type: "application/pdf", size: 100 })).toContain("JPEG");
-    expect(profilePhotoValidation({ type: "image/png", size: 5 * 1024 * 1024 + 1 })).toContain("5 MB");
+    expect(profilePhotoValidation({ type: "image/png", size: 4 * 1024 * 1024 + 1 })).toContain("4 MB");
   });
 });

@@ -5,12 +5,12 @@ import { apiErrorMessage } from "@/lib/api";
 import { useUploadProfilePhoto } from "@/lib/nanny-operations";
 import { toast } from "sonner";
 
-const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const MAX_PHOTO_SIZE = 4 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export function profilePhotoValidation(file: Pick<File, "size" | "type">): string | null {
   if (!PHOTO_TYPES.includes(file.type)) return "Choose a JPEG, PNG, or WebP image.";
-  if (file.size > MAX_PHOTO_SIZE) return "Profile photos must be no larger than 5 MB.";
+  if (file.size > MAX_PHOTO_SIZE) return "Profile photos must be no larger than 4 MB.";
   return null;
 }
 
@@ -48,7 +48,7 @@ export function ProfilePhotoUploader({ currentPhoto, label }: { currentPhoto: st
         {preview || currentPhoto ? <img src={preview || currentPhoto || ""} alt={label} className="h-full w-full object-cover" /> : <UserRound className="h-10 w-10 text-muted-foreground/50" />}
       </div>
       <div className="space-y-2">
-        <div><p className="font-medium">{label}</p><p className="text-xs text-muted-foreground">JPEG, PNG, or WebP · maximum 5 MB</p></div>
+        <div><p className="font-medium">{label}</p><p className="text-xs text-muted-foreground">JPEG, PNG, or WebP · maximum 4 MB</p></div>
         <Button asChild type="button" variant="outline" disabled={upload.isPending}>
           <label className="cursor-pointer"><Camera className="h-4 w-4" /> {upload.isPending ? "Uploading..." : "Choose photo"}<input aria-label={`Choose ${label.toLowerCase()}`} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => choose(event.target.files?.[0])} /></label>
         </Button>

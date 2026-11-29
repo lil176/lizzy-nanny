@@ -9,6 +9,7 @@ import { ProtectedPage } from "@/components/ProtectedPage";
 import { useAuth } from "@/lib/auth";
 import { useBookingAction, useBookings } from "@/lib/bookings";
 import { NannyCancelDialog } from "@/components/NannyCancelDialog";
+import { OnlineToggle } from "@/components/OnlineToggle";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/api";
 import { bookingActionsFor } from "@/lib/bookings";
@@ -46,6 +47,7 @@ function NannyDashboard() {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><Avatar className="h-14 w-14 border"><AvatarImage src={profile?.profile_photo || undefined} alt="" /><AvatarFallback>{user?.first_name.slice(0,1)}{user?.last_name.slice(0,1)}</AvatarFallback></Avatar><div><h1 className="text-3xl font-bold tracking-tight">Hi {user?.first_name} 👋</h1><p className="mt-1 text-muted-foreground">Manage real booking requests and lifecycle actions.</p></div></div><Button asChild variant="outline"><Link to="/nanny-profile">Profile & verification</Link></Button></div>
         {profile && <ProfileCompleteness value={nannyCompleteness(profile)} to="/nanny-profile" />}
+        <div className="mb-4 space-y-3"><OnlineToggle /><Button asChild className="w-full"><Link to="/jobs">Find care requests near you</Link></Button></div>
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Briefcase} label="Pending requests" value={String(pending.length)} tone="primary" />
           <StatCard icon={Check} label="Completed" value={String(completed.length)} tone="success" />
@@ -62,6 +64,7 @@ function NannyDashboard() {
               <Badge className={statusColor(booking.status)}>{booking.status.replace("_", " ")}</Badge>
               {bookingActionsFor("nanny", booking.status).includes("accept") && <><Button size="sm" onClick={() => act(accept, booking.id, "Booking accepted.")}><Check className="h-4 w-4" /> Accept</Button><Button size="sm" variant="outline" onClick={() => act(reject, booking.id, "Booking declined.")}><X className="h-4 w-4" /> Decline</Button></>}
               {bookingActionsFor("nanny", booking.status).includes("start") && <Button size="sm" onClick={() => act(start, booking.id, "Booking started.")}><TrendingUp className="h-4 w-4" /> Start</Button>}
+              {["accepted", "in_progress"].includes(booking.status) && <Button asChild size="sm" variant="outline"><Link to="/track/$id" params={{ id: String(booking.id) }}>Route</Link></Button>}
               {bookingActionsFor("nanny", booking.status).includes("cancel") && <NannyCancelDialog bookingId={booking.id} />}
               {bookingActionsFor("nanny", booking.status).includes("complete") && <Button size="sm" onClick={() => act(complete, booking.id, "Booking completed.")}><Check className="h-4 w-4" /> Complete</Button>}
             </div>

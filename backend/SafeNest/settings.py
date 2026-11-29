@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "profiles",
     "verification",
     "bookings",
+    "care",
 ]
 
 
@@ -75,6 +76,10 @@ TEMPLATES = [
 ]
 
 
+# Vercel terminates HTTPS at its proxy
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
 # Database
 DB_ENGINE = config("DB_ENGINE", default="postgresql")
 
@@ -98,6 +103,8 @@ elif DB_ENGINE == "postgresql":
             "PASSWORD": config("DB_PASSWORD"),
             "HOST": config("DB_HOST", default="127.0.0.1"),
             "PORT": config("DB_PORT", default="5432"),
+            # Hosted databases usually need "require".
+            "OPTIONS": {"sslmode": config("DB_SSLMODE", default="prefer")},
         }
     }
 
@@ -184,11 +191,38 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-VERIFICATION_MAX_UPLOAD_SIZE = 5 * 1024 * 1024
+# Vercel rejects request bodies over 4.5 MB.
+PROFILE_PHOTO_MAX_UPLOAD_SIZE = 4 * 1024 * 1024
+VERIFICATION_MAX_UPLOAD_SIZE = 4 * 1024 * 1024
 VERIFICATION_ALLOWED_CONTENT_TYPES = (
     "image/jpeg",
     "image/png",
 )
+
+
+# File storage. Uploads go to a private S3-compatible bucket when one is
+# configured, and to MEDIA_ROOT otherwise.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME", default="")
+
+if AWS_STORAGE_BUCKET_NAME:
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": AWS_STORAGE_BUCKET_NAME,
+            "access_key": config("AWS_ACCESS_KEY_ID"),
+            "secret_key": config("AWS_SECRET_ACCESS_KEY"),
+            "region_name": config("AWS_S3_REGION_NAME", default="") or None,
+            "endpoint_url": config("AWS_S3_ENDPOINT_URL", default="") or None,
+            "default_acl": None,
+            "querystring_auth": True,
+            "file_overwrite": False,
+        },
+    }
 
 
 # CORS

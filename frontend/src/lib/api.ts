@@ -33,7 +33,10 @@ interface LoginResponse {
   user: CurrentUser;
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+// Production serves the API from the same domain, so the base URL is empty there.
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? "http://127.0.0.1:8000" : "")
+).replace(/\/$/, "");
 const ACCESS_KEY = "nanny-go-access";
 const REFRESH_KEY = "nanny-go-refresh";
 

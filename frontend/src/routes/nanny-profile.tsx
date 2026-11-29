@@ -101,7 +101,7 @@ function NannyProfileSettings() {
   const uploadFile = async (document_type: string, file?: File) => {
     if (!file) return;
     try { await upload.mutateAsync({ document_type, file }); toast.success("Document uploaded securely."); }
-    catch (error) { toast.error(apiErrorMessage(error, "Upload a valid JPEG or PNG under 5 MB.")); }
+    catch (error) { toast.error(apiErrorMessage(error, "Upload a valid JPEG or PNG under 4 MB.")); }
   };
 
   const saveAvailability = async (slot: typeof profile.availability[number]) => {
@@ -199,7 +199,7 @@ function NannyProfileSettings() {
         <section className="space-y-4 rounded-3xl border bg-card p-6 shadow-soft">
           <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 text-xl font-semibold"><FileCheck className="h-5 w-5 text-primary" /> Identity verification</h2><Badge>{verification?.status || "loading"}</Badge></div>
           {verification?.rejection_notes && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{verification.rejection_notes}</p>}
-          <p className="text-sm text-muted-foreground">Files are private and accessible only to you and staff reviewers. JPEG/PNG, maximum 5 MB.</p>
+          <p className="text-sm text-muted-foreground">Files are private and accessible only to you and staff reviewers. JPEG/PNG, maximum 4 MB.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {Object.entries(documentLabels).map(([type, label]) => {
               const document = verification?.documents.find((item) => item.document_type === type);

@@ -35,3 +35,8 @@ npm run dev -- --host 127.0.0.1 --port 8080
 
 Open <http://127.0.0.1:8080/>. For PostgreSQL setup and demo sign-ins, see
 [docs/LOCAL_INSTALLATION.md](docs/LOCAL_INSTALLATION.md).
+
+## Deployment
+
+Both parts deploy as one Vercel project from the repository root, configured in
+`vercel.json`. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

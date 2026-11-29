@@ -4,11 +4,12 @@ from django.conf.urls.static import static
 from django.urls import include, path
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path("django-admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/profiles/", include("profiles.urls")),
     path("api/verification/", include("verification.urls")),
     path("api/bookings/", include("bookings.urls")),
+    path("api/care/", include("care.urls")),
 ]
 
 if settings.DEBUG:
