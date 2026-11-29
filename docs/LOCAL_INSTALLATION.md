@@ -57,18 +57,18 @@ Install these programs before cloning the project:
 Open PowerShell or a terminal in the folder where the project should be stored:
 
 ```powershell
-git clone https://github.com/tafyben/uber-nanny.git
-cd uber-nanny
+git clone https://github.com/lil176/lizzy-nanny.git
+cd lizzy-nanny
 ```
 
 ## 3. Confirm that the React frontend was included
 
-The Django backend and React frontend are both included in the same `tafyben/uber-nanny` repository. No second repository or submodule command is required.
+The Django backend and React frontend are both included in the same repository. No second repository or submodule command is required.
 
-From the project root, confirm that the frontend directory is present:
+From the repository root, confirm that the frontend directory is present:
 
 ```powershell
-Test-Path safe-nanny-go\package.json
+Test-Path frontendpackage.json
 ```
 
 The result should be `True`.
@@ -76,7 +76,7 @@ The result should be `True`.
 On macOS or Linux:
 
 ```bash
-test -f safe-nanny-go/package.json && echo "Frontend found"
+test -f frontend/package.json && echo "Frontend found"
 ```
 
 If the folder is missing, confirm that the clone completed successfully before continuing.
@@ -117,7 +117,7 @@ If `psql` is not recognized on Windows, use pgAdmin or add PostgreSQL's `bin` di
 
 ## 5. Configure the Django environment
 
-The Django settings read values from the root `.env` file.
+The Django settings read values from `backend/.env`. Run the backend commands below from the `backend` folder.
 
 Copy the example:
 
@@ -153,7 +153,7 @@ For a quick local authentication/UI check without PostgreSQL, set `DB_ENGINE=sql
 
 ## 6. Install the Django dependencies
 
-From the `uber-nanny` root:
+From the `backend` folder:
 
 ```powershell
 uv sync
@@ -202,7 +202,7 @@ These accounts are for local development only.
 
 ## 9. Start the Django API
 
-In the first terminal, from the project root:
+In the first terminal, from the `backend` folder:
 
 ```powershell
 uv run python manage.py runserver 127.0.0.1:8000
@@ -227,14 +227,14 @@ When using port `8001`, also use port `8001` in the frontend environment file in
 Open a second terminal:
 
 ```powershell
-cd path\to\uber-nanny\safe-nanny-go
+cd path\to\lizzy-nannyrontend
 Copy-Item .env.example .env.local
 ```
 
 On macOS or Linux:
 
 ```bash
-cd /path/to/uber-nanny/safe-nanny-go
+cd /path/to/lizzy-nanny/frontend
 cp .env.example .env.local
 ```
 
@@ -280,14 +280,14 @@ Both terminals must remain running:
 Backend:
 
 ```powershell
-cd path\to\uber-nanny
+cd path\to\lizzy-nannybackend
 uv run python manage.py test
 ```
 
 Frontend:
 
 ```powershell
-cd path\to\uber-nanny\safe-nanny-go
+cd path\to\lizzy-nannyrontend
 npm test -- --run
 npm run build
 ```
@@ -321,7 +321,7 @@ Choose an unused port. If the Django port changes, update `VITE_API_BASE_URL`. I
 
 ### Images or verification documents do not appear
 
-Local uploads are stored under `media/`. Ensure that the project folder is writable and that Django is running with `DEBUG=True`.
+Local uploads are stored under `backend/media/`. Ensure that the project folder is writable and that Django is running with `DEBUG=True`.
 
 ## Production warning
 
