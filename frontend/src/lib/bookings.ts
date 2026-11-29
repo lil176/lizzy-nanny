@@ -21,6 +21,8 @@ export interface Booking {
   cancelled_at: string | null;
   started_at: string | null;
   completed_at: string | null;
+  cancelled_by_role: "parent" | "nanny" | "admin" | null;
+  cancellation_reason: string;
   created_at: string;
   updated_at: string;
   review: { id: number; rating: number; comment: string; status: "published" | "hidden" } | null;
@@ -30,6 +32,7 @@ export interface Booking {
 export interface Payment {
   id: number;
   booking: number;
+  booking_status: BookingStatus;
   parent_name: string;
   nanny_name: string;
   amount: string;
@@ -61,7 +64,7 @@ export const bookingStatusDetails: Record<BookingStatus, { label: string; descri
 export function bookingActionsFor(role: "parent" | "nanny", status: BookingStatus): BookingAction[] {
   if (role === "parent") return ["pending", "accepted"].includes(status) ? ["cancel"] : [];
   if (status === "pending") return ["accept", "reject"];
-  if (status === "accepted") return ["start"];
+  if (status === "accepted") return ["start", "cancel"];
   if (status === "in_progress") return ["complete"];
   return [];
 }
@@ -103,6 +106,24 @@ export function useBookingAction(action: BookingAction) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => apiRequest<Booking>(`/api/bookings/${id}/${action}/`, { method: "POST", body: "{}" }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["bookings"] }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ["bookings"] });
+      client.invalidateQueries({ queryKey: ["payments"] });
+    },
+  });
+}
+
+export function useCancelWithReason() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      apiRequest<Booking>(`/api/bookings/${id}/cancel/`, {
+        method: "POST",
+        body: JSON.stringify({ cancellation_reason: reason }),
+      }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ["bookings"] });
+      client.invalidateQueries({ queryKey: ["payments"] });
+    },
   });
 }

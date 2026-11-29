@@ -20,6 +20,13 @@ Audited against source code on 2026-07-24. Base paths below are relative to the 
 
 Access tokens expire after 30 minutes and refresh tokens after 7 days. Send `Authorization: Bearer <token>`. On `401`, the frontend should attempt one refresh, replace the access token, retry the original request once, and clear auth/redirect to login if refresh fails. Refresh rotation and blacklisting are disabled; no logout/revoke endpoint exists. Session authentication is also enabled for browsable/admin use. Avoid exposing refresh tokens to injected scripts; the current API has no HttpOnly-cookie flow.
 
+### Password reset
+
+| Endpoint | Purpose | Rules |
+|---|---|---|
+| `POST /api/auth/password-reset/` | Email a reset link; body `email` | Always `200`, whether or not the account exists. 5 requests per hour per client. |
+| `POST /api/auth/password-reset/confirm/` | Set a new password; body `uid`, `token`, `password`, `password_confirmation` | Link works once and expires after one hour. 10 requests per hour per client. |
+
 ## Profiles and public nanny browsing
 
 Profile response shapes:
@@ -94,6 +101,8 @@ Verification object: `id`, `status`, `submitted_at`, `reviewed_at`, `rejection_n
 
 ## Bookings
 
+Times are local to `TIME_ZONE` (default `Africa/Harare`). An `end_time` earlier than `start_time` means the next day, for both bookings and availability; equal times are rejected. Booking responses include `cancelled_by_role` and `cancellation_reason`; payment responses include `booking_status`.
+
 Status values: `pending`, `accepted`, `rejected`, `cancelled`, `in_progress`, `completed`. Allowed lifecycle: pending → accepted/rejected/cancelled; accepted → cancelled/in_progress; in_progress → completed. Rates and estimates are snapshots at creation.
 
 Booking response fields: `id`, nested `parent` (`id`, names), nested `nanny` (`id`, names, `average_rating`), date/times/status, `hourly_rate`, `estimated_hours`, `estimated_total`, notes, all transition timestamps, timestamps.
@@ -105,8 +114,8 @@ Booking response fields: `id`, nested `parent` (`id`, names), nested `nanny` (`i
 | `GET /api/bookings/{id}/` | Detail; participant or staff | none | `200` booking | Unrelated authenticated user gets `403`; tested. | `BookingDetailView` |
 | `POST /api/bookings/{id}/accept/` | Accept pending; assigned nanny only | empty JSON | `200` booking | Rechecks verification, availability and overlaps. Tested. Staff cannot accept unless also assigned nanny. | `AcceptBookingView`, `accept_booking` |
 | `POST /api/bookings/{id}/reject/` | Reject pending; assigned nanny only | optional `nanny_response_notes` | `200` booking | Pending only. Tested. | `RejectBookingView`, `reject_booking` |
-| `POST /api/bookings/{id}/cancel/` | Cancel pending/accepted; creating parent only | empty JSON | `200` booking | Tested. Staff cannot cancel unless also parent. | `CancelBookingView`, `cancel_booking` |
-| `POST /api/bookings/{id}/start/` | Start accepted; assigned nanny or staff | empty JSON | `200` booking | Accepted only. Tested for nanny; staff path not directly tested. | `StartBookingView`, `start_booking` |
+| `POST /api/bookings/{id}/cancel/` | Cancel; creating parent (pending/accepted) or assigned nanny (accepted only) | JSON: optional `cancellation_reason` (required for a nanny, max 500) | `200` booking | Refunds a succeeded payment. Refused once paid out. Tested. | `CancelBookingView`, `cancel_booking` |
+| `POST /api/bookings/{id}/start/` | Start accepted; assigned nanny or staff | empty JSON | `200` booking | Accepted only, from 30 minutes before the start until the scheduled end. Tested. | `StartBookingView`, `start_booking` |
 | `POST /api/bookings/{id}/complete/` | Complete in-progress; assigned nanny or staff | empty JSON | `200` booking | In-progress only. Tested for nanny; staff path not directly tested. | `CompleteBookingView`, `complete_booking` |
 
 No update/delete booking endpoint exists. External notification delivery, realtime sockets, tracking and map APIs are not implemented yet; they remain intended future product capabilities rather than rejected scope.
@@ -120,7 +129,7 @@ This contract is intentionally for local product demonstration only. It does not
 | `POST /api/bookings/{id}/payments/simulate/` | Booking parent simulates checkout | Accepted/completed bookings only. `amount` must match the server booking total. Accepts `method` and dummy `payment_details`; endings `0002` and `0000` deliberately decline. |
 | `GET /api/bookings/payments/` | Role-scoped payment history | Parent sees own payments, nanny sees payments for their bookings, staff sees all. |
 | `POST /api/bookings/admin/payments/{id}/refund/` | Staff simulates refund | Only a succeeded payment that has not been paid out. |
-| `POST /api/bookings/admin/payments/{id}/payout/` | Staff marks simulated nanny payout paid | Only a succeeded payment with a pending payout. |
+| `POST /api/bookings/admin/payments/{id}/payout/` | Staff marks simulated nanny payout paid | Only a succeeded payment with a pending payout on a completed booking. |
 
 Payment responses expose amount/currency, safe method label and last four digits, simulation reference, status/timestamps, a simulated 15% commission, nanny net amount and payout state. Booking responses include the nested payment when present.
 

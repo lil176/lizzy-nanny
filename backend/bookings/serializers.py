@@ -9,6 +9,7 @@ from .models import Booking, BookingMessage, Payment, Review
 class PaymentSerializer(serializers.ModelSerializer):
     parent_name = serializers.SerializerMethodField()
     nanny_name = serializers.SerializerMethodField()
+    booking_status = serializers.CharField(source="booking.status", read_only=True)
 
     def get_parent_name(self, obj):
         return obj.booking.parent.user.first_name
@@ -19,7 +20,7 @@ class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = (
-            "id", "booking", "parent_name", "nanny_name", "amount", "currency", "method", "status",
+            "id", "booking", "booking_status", "parent_name", "nanny_name", "amount", "currency", "method", "status",
             "provider_reference", "payment_label", "last_four", "failure_reason", "commission_rate",
             "commission_amount", "nanny_net_amount", "payout_status", "paid_at", "refunded_at",
             "payout_paid_at", "created_at", "updated_at",
@@ -87,8 +88,8 @@ class BookingCreateSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        if attrs["end_time"] <= attrs["start_time"]:
-            raise serializers.ValidationError({"end_time": "End time must be later than start time."})
+        if attrs["end_time"] == attrs["start_time"]:
+            raise serializers.ValidationError({"end_time": "End time must differ from start time."})
         return attrs
 
 
@@ -97,6 +98,7 @@ class BookingSerializer(serializers.ModelSerializer):
     nanny = NannySummarySerializer(read_only=True)
     review = ReviewSerializer(read_only=True)
     payment = PaymentSerializer(read_only=True)
+    cancelled_by_role = serializers.CharField(source="cancelled_by.role", read_only=True, default=None)
 
     class Meta:
         model = Booking
@@ -118,6 +120,8 @@ class BookingSerializer(serializers.ModelSerializer):
             "cancelled_at",
             "started_at",
             "completed_at",
+            "cancelled_by_role",
+            "cancellation_reason",
             "created_at",
             "updated_at",
             "review",
@@ -132,6 +136,10 @@ class NannyRejectActionSerializer(serializers.Serializer):
 
 class EmptyActionSerializer(serializers.Serializer):
     pass
+
+
+class CancelActionSerializer(serializers.Serializer):
+    cancellation_reason = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True, max_length=500)
 
 
 class BookingMessageSerializer(serializers.ModelSerializer):

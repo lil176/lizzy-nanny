@@ -24,7 +24,7 @@ export const Route = createFileRoute("/discover")({
 
 function Discover() {
   const [query, setQuery] = useState("");
-  const [maxRate, setMaxRate] = useState(15);
+  const [maxRate, setMaxRate] = useState<number | null>(null);
   const [minExp, setMinExp] = useState(0);
   const [minRating, setMinRating] = useState("0");
   const [availableOnly, setAvailableOnly] = useState(false);
@@ -32,6 +32,7 @@ function Discover() {
   const [view, setView] = useState<"list" | "map">("list");
   const { data: nannies = [], isLoading, isError } = useNannies();
   const { data: skillCatalog = [] } = useSkills();
+  const rateCeiling = Math.max(15, ...nannies.map((n) => Math.ceil(n.hourlyRate)));
 
   const toggleSkill = (s: string) =>
     setSkills((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
@@ -39,7 +40,7 @@ function Discover() {
   const results = useMemo(() => {
     return nannies.filter((n) => {
       if (query && !`${n.name} ${n.serviceArea} ${n.skills.join(" ")} ${n.languages.join(" ")}`.toLowerCase().includes(query.toLowerCase())) return false;
-      if (n.hourlyRate > maxRate) return false;
+      if (maxRate !== null && n.hourlyRate > maxRate) return false;
       if (n.experienceYears < minExp) return false;
       if (n.rating < Number(minRating)) return false;
       if (availableOnly && n.availability !== "available") return false;
@@ -51,8 +52,8 @@ function Discover() {
   const filters = (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Label>Max hourly rate: ${maxRate}</Label>
-        <Slider value={[maxRate]} onValueChange={(v) => setMaxRate(v[0])} min={5} max={15} step={1} />
+        <Label>Max hourly rate: {maxRate === null ? "Any" : `$${maxRate}`}</Label>
+        <Slider value={[maxRate ?? rateCeiling]} onValueChange={(v) => setMaxRate(v[0] >= rateCeiling ? null : v[0])} min={5} max={rateCeiling} step={1} />
       </div>
       <div className="space-y-2">
         <Label>Min experience: {minExp} yrs</Label>
@@ -166,7 +167,7 @@ function Discover() {
               <div className="rounded-2xl border border-dashed p-12 text-center text-muted-foreground">
                 No nannies match your filters. Try widening your search.
                 <div className="mt-4">
-                  <Button variant="outline" onClick={() => { setMaxRate(15); setMinExp(0); setMinRating("0"); setAvailableOnly(false); setSkills([]); setQuery(""); }}>
+                  <Button variant="outline" onClick={() => { setMaxRate(null); setMinExp(0); setMinRating("0"); setAvailableOnly(false); setSkills([]); setQuery(""); }}>
                     Reset filters
                   </Button>
                 </div>

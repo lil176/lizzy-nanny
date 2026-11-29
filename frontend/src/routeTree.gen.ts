@@ -14,10 +14,12 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NannyDashboardRouteImport } from './routes/nanny-dashboard'
 import { Route as NannyProfileRouteImport } from './routes/nanny-profile'
 import { Route as ParentProfileRouteImport } from './routes/parent-profile'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BookIdRouteImport } from './routes/book.$id'
 import { Route as NannyIdRouteImport } from './routes/nanny.$id'
@@ -49,6 +51,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -67,6 +74,11 @@ const NannyProfileRoute = NannyProfileRouteImport.update({
 const ParentProfileRoute = ParentProfileRouteImport.update({
   id: '/parent-profile',
   path: '/parent-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -101,10 +113,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/messages': typeof MessagesRoute
   '/nanny-dashboard': typeof NannyDashboardRoute
   '/nanny-profile': typeof NannyProfileRoute
   '/parent-profile': typeof ParentProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -117,10 +131,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/messages': typeof MessagesRoute
   '/nanny-dashboard': typeof NannyDashboardRoute
   '/nanny-profile': typeof NannyProfileRoute
   '/parent-profile': typeof ParentProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -134,10 +150,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/messages': typeof MessagesRoute
   '/nanny-dashboard': typeof NannyDashboardRoute
   '/nanny-profile': typeof NannyProfileRoute
   '/parent-profile': typeof ParentProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -152,10 +170,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/discover'
+    | '/forgot-password'
     | '/messages'
     | '/nanny-dashboard'
     | '/nanny-profile'
     | '/parent-profile'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -168,10 +188,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/discover'
+    | '/forgot-password'
     | '/messages'
     | '/nanny-dashboard'
     | '/nanny-profile'
     | '/parent-profile'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -184,10 +206,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/discover'
+    | '/forgot-password'
     | '/messages'
     | '/nanny-dashboard'
     | '/nanny-profile'
     | '/parent-profile'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -201,10 +225,12 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   DiscoverRoute: typeof DiscoverRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   MessagesRoute: typeof MessagesRoute
   NannyDashboardRoute: typeof NannyDashboardRoute
   NannyProfileRoute: typeof NannyProfileRoute
   ParentProfileRoute: typeof ParentProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BookIdRoute: typeof BookIdRoute
   NannyIdRoute: typeof NannyIdRoute
@@ -249,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages': {
       id: '/messages'
       path: '/messages'
@@ -275,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/parent-profile'
       fullPath: '/parent-profile'
       preLoaderRoute: typeof ParentProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -321,10 +361,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   DiscoverRoute: DiscoverRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   MessagesRoute: MessagesRoute,
   NannyDashboardRoute: NannyDashboardRoute,
   NannyProfileRoute: NannyProfileRoute,
   ParentProfileRoute: ParentProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BookIdRoute: BookIdRoute,
   NannyIdRoute: NannyIdRoute,

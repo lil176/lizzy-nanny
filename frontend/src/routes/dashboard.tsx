@@ -265,6 +265,7 @@ function ParentDashboard() {
                       <AlertDialogDescription>
                         This will cancel booking #{booking.id} with{" "}
                         {booking.nanny.first_name} {booking.nanny.last_name}.
+                        {booking.payment?.status === "succeeded" && " Your payment will be refunded."}{" "}
                         The action cannot be reversed.
                       </AlertDialogDescription>
                     </AlertDialogHeader>

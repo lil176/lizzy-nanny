@@ -229,8 +229,9 @@ class NannyAvailability(models.Model):
                 raise ValidationError(
                     {"start_time": "Start time is required when available.", "end_time": "End time is required when available."}
                 )
-            if self.end_time <= self.start_time:
-                raise ValidationError({"end_time": "End time must be later than start time."})
+            # An end time earlier than the start time means the window runs into the next day.
+            if self.end_time == self.start_time:
+                raise ValidationError({"end_time": "End time must differ from start time."})
         elif self.start_time is not None or self.end_time is not None:
             raise ValidationError("Start and end times must be null when availability is disabled.")
 

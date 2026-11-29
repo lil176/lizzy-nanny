@@ -1,9 +1,19 @@
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+
+def shift_interval(shift_date, start_time, end_time):
+    """Return aware start and end datetimes. An end earlier than the start falls on the next day."""
+    end_date = shift_date + timedelta(days=1) if end_time < start_time else shift_date
+    return (
+        timezone.make_aware(datetime.combine(shift_date, start_time)),
+        timezone.make_aware(datetime.combine(end_date, end_time)),
+    )
 
 
 class Booking(models.Model):
@@ -31,6 +41,10 @@ class Booking(models.Model):
     cancelled_at = models.DateTimeField(blank=True, null=True)
     started_at = models.DateTimeField(blank=True, null=True)
     completed_at = models.DateTimeField(blank=True, null=True)
+    cancelled_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, blank=True, null=True, related_name="cancelled_bookings"
+    )
+    cancellation_reason = models.TextField(blank=True, max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -48,6 +62,10 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"Booking<{self.parent.user.email} -> {self.nanny.user.email} on {self.booking_date}>"
+
+    @property
+    def scheduled_interval(self):
+        return shift_interval(self.booking_date, self.start_time, self.end_time)
 
     def clean(self):
         super().clean()
@@ -68,8 +86,8 @@ class Booking(models.Model):
         if self.booking_date and self.pk is None and self.booking_date < timezone.localdate():
             raise ValidationError({"booking_date": "Booking date cannot be in the past."})
 
-        if self.start_time and self.end_time and self.end_time <= self.start_time:
-            raise ValidationError({"end_time": "End time must be later than start time."})
+        if self.start_time and self.end_time and self.end_time == self.start_time:
+            raise ValidationError({"end_time": "End time must differ from start time."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -150,6 +168,11 @@ class Payment(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+    def mark_refunded(self):
+        self.status = self.Status.REFUNDED
+        self.refunded_at = timezone.now()
+        self.payout_status = self.PayoutStatus.NOT_APPLICABLE
+
 
 class BookingMessage(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="messages")
@@ -183,6 +206,8 @@ class BookingMessage(models.Model):
 def calculate_estimated_hours(start_time, end_time):
     start_seconds = start_time.hour * 3600 + start_time.minute * 60 + start_time.second
     end_seconds = end_time.hour * 3600 + end_time.minute * 60 + end_time.second
+    if end_seconds < start_seconds:
+        end_seconds += 24 * 3600
     hours = Decimal(end_seconds - start_seconds) / Decimal("3600")
     return hours.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 

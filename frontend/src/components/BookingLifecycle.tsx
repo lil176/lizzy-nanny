@@ -15,6 +15,11 @@ export function BookingLifecycle({ booking }: { booking: Booking }) {
         })}
       </div>
       <p className="text-xs text-muted-foreground"><strong className="text-foreground">{detail.label}.</strong> {detail.description}</p>
+      {booking.cancellation_reason && (
+        <p className="text-xs text-muted-foreground">
+          <strong className="text-foreground">Reason from the {booking.cancelled_by_role}:</strong> {booking.cancellation_reason}
+        </p>
+      )}
     </div>
   );
 }

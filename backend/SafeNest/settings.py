@@ -135,7 +135,25 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.AllowAny",
     ),
+    "DEFAULT_THROTTLE_RATES": {
+        "password_reset": "5/hour",
+        "password_reset_confirm": "10/hour",
+    },
 }
+
+
+# Email. The console backend prints messages to the server output instead of sending them.
+EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = config("EMAIL_HOST", default="localhost")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Nanny Go <no-reply@localhost>")
+
+# Where password reset links point.
+FRONTEND_URL = config("FRONTEND_URL", default="http://127.0.0.1:8080")
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 
 # JWT Authentication
@@ -151,7 +169,7 @@ SIMPLE_JWT = {
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+TIME_ZONE = config("TIME_ZONE", default="Africa/Harare")
 USE_I18N = True
 USE_TZ = True
 

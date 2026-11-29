@@ -185,7 +185,7 @@ class Command(BaseCommand):
             )
             if created or booking.status == Booking.Status.PENDING:
                 booking = accept_booking(booking)
-                booking = start_booking(booking)
+                booking = start_booking(booking, now=booking.scheduled_interval[0])
                 booking = complete_booking(booking)
             rating, comment = REVIEW_TEXTS[index]
             Review.objects.update_or_create(

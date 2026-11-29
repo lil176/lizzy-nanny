@@ -1,5 +1,6 @@
 from datetime import timedelta, time
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -9,7 +10,7 @@ from rest_framework.test import APITestCase
 
 from profiles.models import NannyAvailability, create_role_profile_for_user
 
-from .models import Booking, BookingMessage, Payment, Review, calculate_estimated_hours, calculate_estimated_total
+from .models import Booking, BookingMessage, Payment, Review, calculate_estimated_hours, calculate_estimated_total, shift_interval
 from .services import accept_booking, complete_booking, start_booking
 
 
@@ -83,6 +84,10 @@ class BookingAPITests(APITestCase):
             create_role_profile_for_user(user)
 
         self.booking_date = next_weekday(0)
+        # Run the clock at the default booking's start time so it can be started.
+        clock = patch("bookings.services.current_time", return_value=shift_interval(self.booking_date, time(9, 0), time(13, 0))[0])
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
         self.nanny_user.nanny_profile.hourly_rate = Decimal("25.50")
         self.nanny_user.nanny_profile.save()
         self.other_nanny_user.nanny_profile.hourly_rate = Decimal("30.00")
@@ -142,7 +147,7 @@ class BookingAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_booking_with_invalid_times_is_rejected(self):
-        response = self.create_booking_via_api(start_time="13:00:00", end_time="09:00:00")
+        response = self.create_booking_via_api(start_time="09:00:00", end_time="09:00:00")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_booking_in_the_past_is_rejected(self):

@@ -111,7 +111,7 @@ function AuthPage() {
 
             {!isRegister && (
               <div className="text-right">
-                <Link to="/auth" search={{ mode: "login" }} className="text-sm text-primary hover:underline">
+                <Link to="/forgot-password" className="text-sm text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>

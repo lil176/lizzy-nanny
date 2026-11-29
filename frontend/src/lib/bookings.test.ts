@@ -23,7 +23,7 @@ describe("booking lifecycle actions", () => {
 
   it("follows the nanny state machine", () => {
     expect(bookingActionsFor("nanny", "pending")).toEqual(["accept", "reject"]);
-    expect(bookingActionsFor("nanny", "accepted")).toEqual(["start"]);
+    expect(bookingActionsFor("nanny", "accepted")).toEqual(["start", "cancel"]);
     expect(bookingActionsFor("nanny", "in_progress")).toEqual(["complete"]);
     expect(bookingActionsFor("nanny", "cancelled")).toEqual([]);
   });

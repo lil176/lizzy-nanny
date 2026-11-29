@@ -8,6 +8,7 @@ import { statusColor } from "@/components/statusColor";
 import { ProtectedPage } from "@/components/ProtectedPage";
 import { useAuth } from "@/lib/auth";
 import { useBookingAction, useBookings } from "@/lib/bookings";
+import { NannyCancelDialog } from "@/components/NannyCancelDialog";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/api";
 import { bookingActionsFor } from "@/lib/bookings";
@@ -61,6 +62,7 @@ function NannyDashboard() {
               <Badge className={statusColor(booking.status)}>{booking.status.replace("_", " ")}</Badge>
               {bookingActionsFor("nanny", booking.status).includes("accept") && <><Button size="sm" onClick={() => act(accept, booking.id, "Booking accepted.")}><Check className="h-4 w-4" /> Accept</Button><Button size="sm" variant="outline" onClick={() => act(reject, booking.id, "Booking declined.")}><X className="h-4 w-4" /> Decline</Button></>}
               {bookingActionsFor("nanny", booking.status).includes("start") && <Button size="sm" onClick={() => act(start, booking.id, "Booking started.")}><TrendingUp className="h-4 w-4" /> Start</Button>}
+              {bookingActionsFor("nanny", booking.status).includes("cancel") && <NannyCancelDialog bookingId={booking.id} />}
               {bookingActionsFor("nanny", booking.status).includes("complete") && <Button size="sm" onClick={() => act(complete, booking.id, "Booking completed.")}><Check className="h-4 w-4" /> Complete</Button>}
             </div>
           ))}

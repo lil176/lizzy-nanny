@@ -155,6 +155,25 @@ export async function register(payload: RegisterPayload) {
   return login({ email: payload.email, password: payload.password });
 }
 
+export function requestPasswordReset(email: string) {
+  return apiRequest<{ detail: string }>("/api/auth/password-reset/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function confirmPasswordReset(payload: {
+  uid: string;
+  token: string;
+  password: string;
+  password_confirmation: string;
+}) {
+  return apiRequest<{ detail: string }>("/api/auth/password-reset/confirm/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function getCurrentUser() {
   if (!sessionStore()?.getItem(REFRESH_KEY)) return Promise.resolve(null);
   return apiRequest<CurrentUser>("/api/auth/me/").catch((error) => {

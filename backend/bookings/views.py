@@ -2,6 +2,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.db import transaction
 from django.utils import timezone
 from decimal import Decimal, ROUND_HALF_UP
 import uuid
@@ -10,7 +11,7 @@ from profiles.models import create_role_profile_for_user
 
 from .models import Booking, BookingMessage, Payment, Review
 from .permissions import IsParent, IsStaffOrBookingParticipant
-from .serializers import BookingCreateSerializer, BookingMessageCreateSerializer, BookingMessageSerializer, BookingSerializer, ConversationSerializer, EmptyActionSerializer, NannyRejectActionSerializer, PaymentSerializer, PublicReviewSerializer, ReviewSerializer
+from .serializers import BookingCreateSerializer, BookingMessageCreateSerializer, BookingMessageSerializer, BookingSerializer, CancelActionSerializer, ConversationSerializer, EmptyActionSerializer, NannyRejectActionSerializer, PaymentSerializer, PublicReviewSerializer, ReviewSerializer
 from .services import accept_booking, cancel_booking, complete_booking, create_booking, recalculate_nanny_rating, reject_booking, start_booking
 
 
@@ -126,11 +127,14 @@ class RejectBookingView(BookingActionView):
 
 
 class CancelBookingView(BookingActionView):
-    service_function = staticmethod(cancel_booking)
+    action_serializer_class = CancelActionSerializer
 
     def validate_actor(self, user, booking):
-        if booking.parent.user_id != user.id:
-            raise PermissionDenied("Only the parent who created this booking can cancel it.")
+        if user.id not in {booking.parent.user_id, booking.nanny.user_id}:
+            raise PermissionDenied("Only the booking parent or the assigned nanny can cancel it.")
+
+    def perform_action(self, booking, validated_data):
+        return cancel_booking(booking, self.request.user, validated_data.get("cancellation_reason", ""))
 
 
 class StartBookingView(BookingActionView):
@@ -202,8 +206,10 @@ class AdminReviewActionView(APIView):
 class SimulatePaymentView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, pk):
-        booking = generics.get_object_or_404(Booking.objects.select_related("parent__user", "nanny__user"), pk=pk)
+        # Locked so that a cancellation cannot slip in between the status check and the payment.
+        booking = generics.get_object_or_404(Booking.objects.select_for_update(), pk=pk)
         if request.user.role != request.user.Role.PARENT or booking.parent.user_id != request.user.id:
             raise PermissionDenied("Only the booking parent may make this sandbox payment.")
         if booking.status not in {Booking.Status.ACCEPTED, Booking.Status.COMPLETED}:
@@ -265,17 +271,20 @@ class PaymentListView(generics.ListAPIView):
 class AdminPaymentActionView(APIView):
     permission_classes = [permissions.IsAdminUser]
 
+    @transaction.atomic
     def post(self, request, pk, action):
-        payment = generics.get_object_or_404(Payment, pk=pk)
+        # Lock the booking before the payment, the same order cancellation uses.
+        booking = generics.get_object_or_404(Booking.objects.select_for_update(), payment__pk=pk)
+        payment = Payment.objects.select_for_update().get(pk=pk)
         if action == "refund":
             if payment.status != Payment.Status.SUCCEEDED or payment.payout_status == Payment.PayoutStatus.PAID:
                 return Response({"detail": "Only succeeded, unpaid-out payments can be refunded."}, status=status.HTTP_400_BAD_REQUEST)
-            payment.status = Payment.Status.REFUNDED
-            payment.refunded_at = timezone.now()
-            payment.payout_status = Payment.PayoutStatus.NOT_APPLICABLE
+            payment.mark_refunded()
         elif action == "payout":
             if payment.status != Payment.Status.SUCCEEDED or payment.payout_status != Payment.PayoutStatus.PENDING:
                 return Response({"detail": "Only succeeded payments with pending payouts can be paid out."}, status=status.HTTP_400_BAD_REQUEST)
+            if booking.status != Booking.Status.COMPLETED:
+                return Response({"detail": "Only completed bookings can be paid out."}, status=status.HTTP_400_BAD_REQUEST)
             payment.payout_status = Payment.PayoutStatus.PAID
             payment.payout_paid_at = timezone.now()
         else:

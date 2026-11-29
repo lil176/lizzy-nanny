@@ -30,7 +30,7 @@ function BookingFlow() {
     if (!startTime) return "";
     const [hours, minutes] = startTime.split(":").map(Number);
     const end = (hours + duration) * 60 + minutes;
-    return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
+    return `${String(Math.floor(end / 60) % 24).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
   }, [duration, startTime]);
 
   if (isLoading) return <SiteLayout><Message text="Loading nanny availability..." /></SiteLayout>;
@@ -38,10 +38,6 @@ function BookingFlow() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (Number(endTime.slice(0, 2)) >= 24) {
-      toast.error("Bookings must end before midnight.");
-      return;
-    }
     try {
       const booking = await createBooking.mutateAsync(buildBookingRequest({ nannyId: nanny.id, date, startTime, endTime, notes }));
       toast.success(`Booking request #${booking.id} sent.`);
@@ -59,13 +55,13 @@ function BookingFlow() {
             <div><h1 className="text-2xl font-bold">Request a booking</h1><p className="mt-1 text-sm text-muted-foreground">The nanny must accept before the booking is confirmed.</p></div>
             <div className="space-y-2">
               <Label htmlFor="date"><CalendarDays className="mr-1 inline h-4 w-4" /> Date</Label>
-              <Input id="date" type="date" required value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
+              <Input id="date" type="date" required value={date} min={new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Harare" })} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label htmlFor="start"><Clock className="mr-1 inline h-4 w-4" /> Start</Label><Input id="start" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="duration">Duration</Label><select id="duration" value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="h-10 w-full rounded-md border bg-background px-3 text-sm">{[2, 3, 4, 6, 8].map((hours) => <option key={hours} value={hours}>{hours} hours</option>)}</select></div>
             </div>
-            <div className="rounded-xl bg-muted/50 p-3 text-sm"><span className="text-muted-foreground">Requested window: </span><strong>{startTime || "—"}–{endTime || "—"}</strong></div>
+            <div className="rounded-xl bg-muted/50 p-3 text-sm"><span className="text-muted-foreground">Requested window: </span><strong>{startTime || "—"}–{endTime || "—"}{endTime && endTime < startTime ? " (next day)" : ""}</strong></div>
             <div className="space-y-2"><Label htmlFor="notes">Care notes (optional)</Label><Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Children's ages, allergies and special instructions..." /></div>
             <Button type="submit" size="lg" className="w-full" disabled={createBooking.isPending}>{createBooking.isPending ? "Sending request..." : "Send booking request"}</Button>
           </form>
