@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChevronLeft, Clock, UserRound } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { CalendarDays, Clock, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ProtectedPage } from "@/components/ProtectedPage";
@@ -54,9 +54,6 @@ function BookingFlow() {
   return (
     <SiteLayout hideFooter>
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <Link to="/nanny/$id" params={{ id }} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="h-4 w-4" /> Back to profile
-        </Link>
         <div className="grid gap-6 md:grid-cols-[1fr_280px]">
           <form onSubmit={submit} className="space-y-5 rounded-3xl border bg-card p-6 shadow-soft">
             <div><h1 className="text-2xl font-bold">Request a booking</h1><p className="mt-1 text-sm text-muted-foreground">The nanny must accept before the booking is confirmed.</p></div>

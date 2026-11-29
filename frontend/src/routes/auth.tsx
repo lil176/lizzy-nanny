@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Baby, HeartHandshake, Mail, Lock, User, Phone } from "lucide-react";
+import { BackButton } from "@/components/BackButton";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,6 +73,7 @@ function AuthPage() {
       {/* Form */}
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
+          <BackButton className="-ml-3 mb-4" />
           <div className="mb-6 lg:hidden"><Logo /></div>
           <h1 className="text-2xl font-bold">{isRegister ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">

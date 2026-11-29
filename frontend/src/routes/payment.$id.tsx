@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, ChevronLeft, Loader2, ShieldCheck, Smartphone, Wallet } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Building2, Loader2, ShieldCheck, Smartphone, Wallet } from "lucide-react";
 import { useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ProtectedPage } from "@/components/ProtectedPage";
@@ -43,7 +43,6 @@ function SandboxPayment() {
   };
 
   return <SiteLayout hideFooter><div className="mx-auto max-w-xl px-4 py-8">
-    <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground"><ChevronLeft className="h-4 w-4" /> Dashboard</Link>
     <h1 className="text-2xl font-bold">Sandbox payment</h1>
     <p className="mt-1 text-muted-foreground">A realistic test process for booking #{booking.id}. No money moves and no full payment details are stored.</p>
     <div className="mt-6 space-y-5 rounded-3xl border bg-card p-6 shadow-soft">
