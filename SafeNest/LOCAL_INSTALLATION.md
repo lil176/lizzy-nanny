@@ -149,6 +149,8 @@ CORS_ALLOWED_ORIGINS=http://127.0.0.1:8080,http://localhost:8080
 
 The database password must match the password used in step 4. Never commit the completed `.env` file or share its secret values.
 
+For a quick local authentication/UI check without PostgreSQL, set `DB_ENGINE=sqlite` in `.env` and remove the `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` entries. Django creates `db.sqlite3` automatically. PostgreSQL remains the default and is recommended for the full backend.
+
 ## 6. Install the Django dependencies
 
 From the `uber-nanny` root:

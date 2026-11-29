@@ -1,5 +1,6 @@
+
 """
-Django settings for the Uber Nanny project.
+Django settings for the SafeNest project.
 """
 
 from datetime import timedelta
@@ -13,7 +14,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Core settings
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv())
+ALLOWED_HOSTS = config(
+    "ALLOWED_HOSTS",
+    default="127.0.0.1,localhost",
+    cast=Csv()
+)
 
 
 # Applications
@@ -32,6 +37,8 @@ INSTALLED_APPS = [
     "bookings",
 ]
 
+
+# Middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -43,8 +50,15 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "uber_nanny.urls"
 
+# Project URLs and servers
+ROOT_URLCONF = "SafeNest.urls"
+
+WSGI_APPLICATION = "SafeNest.wsgi.application"
+ASGI_APPLICATION = "SafeNest.asgi.application"
+
+
+# Templates
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -60,21 +74,38 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "uber_nanny.wsgi.application"
-ASGI_APPLICATION = "uber_nanny.asgi.application"
-
 
 # Database
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": config("DB_NAME"),
-        "USER": config("DB_USER"),
-        "PASSWORD": config("DB_PASSWORD"),
-        "HOST": config("DB_HOST", default="127.0.0.1"),
-        "PORT": config("DB_PORT", default="5432"),
+DB_ENGINE = config("DB_ENGINE", default="postgresql")
+
+if DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": config(
+                "DB_NAME",
+                default=str(BASE_DIR / "db.sqlite3")
+            ),
+        }
     }
-}
+
+elif DB_ENGINE == "postgresql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("DB_NAME"),
+            "USER": config("DB_USER"),
+            "PASSWORD": config("DB_PASSWORD"),
+            "HOST": config("DB_HOST", default="127.0.0.1"),
+            "PORT": config("DB_PORT", default="5432"),
+        }
+    }
+
+else:
+    raise ValueError(
+        "DB_ENGINE must be either 'postgresql' or 'sqlite'."
+    )
+
 
 # Authentication
 AUTH_USER_MODEL = "accounts.User"
@@ -94,6 +125,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+
+# Django REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -104,6 +137,8 @@ REST_FRAMEWORK = {
     ),
 }
 
+
+# JWT Authentication
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
@@ -121,21 +156,32 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static and media files
+# Static files
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+
+# Media files
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 VERIFICATION_MAX_UPLOAD_SIZE = 5 * 1024 * 1024
-VERIFICATION_ALLOWED_CONTENT_TYPES = ("image/jpeg", "image/png")
+VERIFICATION_ALLOWED_CONTENT_TYPES = (
+    "image/jpeg",
+    "image/png",
+)
 
 
 # CORS
 CORS_ALLOW_ALL_ORIGINS = DEBUG
-CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default="",
+    cast=Csv()
+)
 
 
+# Default primary key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
