@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Briefcase, Check, Star, TrendingUp, Wallet, X } from "lucide-react";
+import { Briefcase, Check, Star, Wallet, X } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { useBookingAction, useBookings } from "@/lib/bookings";
 import { NannyCancelDialog } from "@/components/NannyCancelDialog";
 import { OnlineToggle } from "@/components/OnlineToggle";
+import { StartBookingDialog } from "@/components/StartBookingDialog";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/api";
 import { bookingActionsFor } from "@/lib/bookings";
@@ -30,7 +31,6 @@ function NannyDashboard() {
   const { data: profile } = useMyProfile();
   const accept = useBookingAction("accept");
   const reject = useBookingAction("reject");
-  const start = useBookingAction("start");
   const complete = useBookingAction("complete");
   const pending = bookings.filter((booking) => booking.status === "pending");
   const completed = bookings.filter((booking) => booking.status === "completed");
@@ -63,7 +63,7 @@ function NannyDashboard() {
               <div className="min-w-0 flex-1"><p className="font-semibold">{booking.parent.first_name} {booking.parent.last_name}</p><p className="text-sm text-muted-foreground">{booking.booking_date} · {booking.start_time.slice(0, 5)}–{booking.end_time.slice(0, 5)} · ${booking.estimated_total}</p>{booking.parent_notes && <p className="mt-1 text-sm"><span className="text-muted-foreground">Care notes:</span> {booking.parent_notes}</p>}<BookingLifecycle booking={booking} /></div>
               <Badge className={statusColor(booking.status)}>{booking.status.replace("_", " ")}</Badge>
               {bookingActionsFor("nanny", booking.status).includes("accept") && <><Button size="sm" onClick={() => act(accept, booking.id, "Booking accepted.")}><Check className="h-4 w-4" /> Accept</Button><Button size="sm" variant="outline" onClick={() => act(reject, booking.id, "Booking declined.")}><X className="h-4 w-4" /> Decline</Button></>}
-              {bookingActionsFor("nanny", booking.status).includes("start") && <Button size="sm" onClick={() => act(start, booking.id, "Booking started.")}><TrendingUp className="h-4 w-4" /> Start</Button>}
+              {bookingActionsFor("nanny", booking.status).includes("start") && <StartBookingDialog bookingId={booking.id} />}
               {["accepted", "in_progress"].includes(booking.status) && <Button asChild size="sm" variant="outline"><Link to="/track/$id" params={{ id: String(booking.id) }}>Route</Link></Button>}
               {bookingActionsFor("nanny", booking.status).includes("cancel") && <NannyCancelDialog bookingId={booking.id} />}
               {bookingActionsFor("nanny", booking.status).includes("complete") && <Button size="sm" onClick={() => act(complete, booking.id, "Booking completed.")}><Check className="h-4 w-4" /> Complete</Button>}

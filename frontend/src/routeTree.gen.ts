@@ -22,6 +22,7 @@ import { Route as NannyProfileRouteImport } from './routes/nanny-profile'
 import { Route as ParentProfileRouteImport } from './routes/parent-profile'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BookIdRouteImport } from './routes/book.$id'
 import { Route as NannyIdRouteImport } from './routes/nanny.$id'
@@ -93,6 +94,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SafetyRoute = SafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/parent-profile': typeof ParentProfileRoute
   '/request': typeof RequestRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/safety': typeof SafetyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/parent-profile': typeof ParentProfileRoute
   '/request': typeof RequestRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/safety': typeof SafetyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/parent-profile': typeof ParentProfileRoute
   '/request': typeof RequestRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/safety': typeof SafetyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/book/$id': typeof BookIdRoute
   '/nanny/$id': typeof NannyIdRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/parent-profile'
     | '/request'
     | '/reset-password'
+    | '/safety'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/parent-profile'
     | '/request'
     | '/reset-password'
+    | '/safety'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/parent-profile'
     | '/request'
     | '/reset-password'
+    | '/safety'
     | '/sitemap.xml'
     | '/book/$id'
     | '/nanny/$id'
@@ -257,6 +269,7 @@ export interface RootRouteChildren {
   ParentProfileRoute: typeof ParentProfileRoute
   RequestRoute: typeof RequestRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SafetyRoute: typeof SafetyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BookIdRoute: typeof BookIdRoute
   NannyIdRoute: typeof NannyIdRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/safety': {
+      id: '/safety'
+      path: '/safety'
+      fullPath: '/safety'
+      preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParentProfileRoute: ParentProfileRoute,
   RequestRoute: RequestRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SafetyRoute: SafetyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BookIdRoute: BookIdRoute,
   NannyIdRoute: NannyIdRoute,

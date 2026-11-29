@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { BookingSafety } from "./BookingSafety";
 import { bookingStatusDetails, type Booking } from "@/lib/bookings";
 
 const steps = ["Requested", "Accepted", "In care", "Completed"];
@@ -20,6 +21,7 @@ export function BookingLifecycle({ booking }: { booking: Booking }) {
           <strong className="text-foreground">Reason from the {booking.cancelled_by_role}:</strong> {booking.cancellation_reason}
         </p>
       )}
+      <BookingSafety booking={booking} />
     </div>
   );
 }

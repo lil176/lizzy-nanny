@@ -23,6 +23,7 @@ export interface Booking {
   completed_at: string | null;
   cancelled_by_role: "parent" | "nanny" | "admin" | null;
   cancellation_reason: string;
+  checkout_confirmed_at: string | null;
   created_at: string;
   updated_at: string;
   review: { id: number; rating: number; comment: string; status: "published" | "hidden" } | null;

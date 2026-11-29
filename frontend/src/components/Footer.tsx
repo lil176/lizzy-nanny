@@ -24,7 +24,7 @@ export function Footer() {
           items={[
             ["Become a nanny", "/auth"],
             ["Nanny dashboard", "/nanny-dashboard"],
-            ["Safety", "/"],
+            ["Safety", "/safety"],
           ]}
         />
         <FooterCol
@@ -32,7 +32,7 @@ export function Footer() {
           items={[
             ["Admin", "/admin"],
             ["Support", "/messages"],
-            ["Trust & safety", "/"],
+            ["Trust & safety", "/safety"],
           ]}
         />
       </div>
