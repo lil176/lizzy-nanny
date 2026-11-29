@@ -143,6 +143,24 @@ Payment responses expose amount/currency, safe method label and last four digits
 
 `BookingMessage` stores the booking, sender, body, creation time and recipient read time. The frontend polls conversation summaries every 15 seconds and active messages every 8 seconds. This provides an in-app unread-message notification, not realtime delivery or external email/SMS/mobile push.
 
+## Care requests, offers and live location
+
+All paths start with `/api/care/` and require authentication.
+
+| Endpoint | Who | Behaviour |
+|---|---|---|
+| `GET/POST requests/` | Parent | List own requests with offers, or post one: `booking_date`, `start_time`, `end_time`, `area`, `latitude`, `longitude`, `children_count`, `notes`, `offered_rate`. At most 3 open. Open for 2 hours, closing sooner if the start time arrives first (never less than 15 minutes unless the job ends). |
+| `POST requests/{id}/cancel/` | Owning parent | Cancels an open request and declines its offers. |
+| `GET requests/open/` | Verified nanny | Open requests with first name, area and position rounded to about 1 km. Limited to 25 km and sorted by distance when the nanny is online. |
+| `POST requests/{id}/offers/` | Verified nanny | Body `rate`, optional `message`. The parent's rate accepts; any other rate counters. At most 3 submissions per request. |
+| `POST offers/{id}/withdraw/` | Offering nanny | Withdraws a pending offer. |
+| `POST offers/{id}/accept/` | Owning parent | Creates an accepted booking at the offer's rate and declines the other offers. Weekly availability is not required; overlaps are rejected. |
+| `POST offers/{id}/decline/` | Owning parent | Declines a pending offer. |
+| `GET suggested-rate/` | Parent | Median hourly rate of verified nannies. |
+| `GET nannies/nearby/?lat=&lng=` | Parent | Online verified nannies within 25 km, at rounded positions. |
+| `GET/PUT presence/` | Nanny | Body `is_online`, `latitude`, `longitude`. Only the latest position is kept; going offline erases it; it is ignored after 5 minutes without an update. |
+| `GET bookings/{id}/tracking/` | Booking parent or nanny | Exact nanny position and care address, only from one hour before an accepted booking until its end, or while in progress. |
+
 ## Model and relationship summary
 
 ```mermaid

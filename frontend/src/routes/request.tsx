@@ -205,7 +205,7 @@ function RequestCare() {
               />
             </div>
             <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
-              {create.isPending ? "Sending..." : "Find a nanny"}
+              {create.isPending ? "Sending..." : "Send request"}
             </Button>
           </form>
         </div>
