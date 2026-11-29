@@ -8,6 +8,7 @@ from bookings.models import Booking
 from bookings.serializers import BookingSerializer
 from profiles.models import create_role_profile_for_user
 from profiles.permissions import IsNannyUser, IsParentUser
+from safety.services import blocked_user_ids
 
 from .models import CareRequest, NannyPresence, Offer
 from .serializers import (
@@ -122,7 +123,8 @@ class NearbyNanniesView(ParentView):
     def get(self, request):
         origin = coordinates(request.query_params)
         results = []
-        for presence in fresh_presence().select_related("nanny__user"):
+        visible = fresh_presence().exclude(nanny__user_id__in=blocked_user_ids(request.user))
+        for presence in visible.select_related("nanny__user"):
             lat, lng = approximate(presence.latitude), approximate(presence.longitude)
             # Measured from the rounded position, so distances cannot be used to pin a nanny down.
             distance = distance_km(*origin, lat, lng)
@@ -156,6 +158,7 @@ class OpenRequestListView(NannyView):
         position = (float(presence.latitude), float(presence.longitude)) if presence else None
         requests = (
             CareRequest.objects.filter(status=CareRequest.Status.OPEN, expires_at__gt=timezone.now())
+            .exclude(parent__user_id__in=blocked_user_ids(request.user))
             .select_related("parent__user")
             .prefetch_related("offers")
         )

@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from profiles.models import NannyProfile
+from safety.services import is_blocked
 
 from .models import Booking, Payment, Review, calculate_estimated_hours, calculate_estimated_total, shift_interval
 
@@ -73,6 +74,8 @@ def validate_no_active_overlap(nanny, booking_date, start_time, end_time, exclud
 def create_booking(parent, nanny, booking_date, start_time, end_time, parent_notes=""):
     if not nanny.user.is_active or not nanny.user.is_verified:
         raise serializers.ValidationError({"nanny": "Only active verified nannies can receive bookings."})
+    if is_blocked(parent.user, nanny.user):
+        raise serializers.ValidationError({"nanny": "You cannot book this nanny."})
     lock_nanny(nanny.pk)
     validate_nanny_availability(nanny, booking_date, start_time, end_time)
     validate_no_active_overlap(nanny, booking_date, start_time, end_time)
@@ -102,6 +105,8 @@ def accept_booking(booking):
         raise serializers.ValidationError("Only pending bookings can be accepted.")
     if not booking.nanny.user.is_active or not booking.nanny.user.is_verified:
         raise serializers.ValidationError("Only active verified nannies can accept bookings.")
+    if is_blocked(booking.parent.user, booking.nanny.user):
+        raise serializers.ValidationError("This booking cannot be accepted because one of you has blocked the other.")
     validate_nanny_availability(booking.nanny, booking.booking_date, booking.start_time, booking.end_time)
     validate_no_active_overlap(booking.nanny, booking.booking_date, booking.start_time, booking.end_time, exclude_booking=booking)
     booking.status = Booking.Status.ACCEPTED

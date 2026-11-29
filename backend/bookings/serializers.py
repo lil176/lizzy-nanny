@@ -99,6 +99,9 @@ class BookingSerializer(serializers.ModelSerializer):
     review = ReviewSerializer(read_only=True)
     payment = PaymentSerializer(read_only=True)
     cancelled_by_role = serializers.CharField(source="cancelled_by.role", read_only=True, default=None)
+    checkout_confirmed_at = serializers.DateTimeField(
+        source="check_record.checkout_confirmed_at", read_only=True, default=None
+    )
 
     class Meta:
         model = Booking
@@ -122,6 +125,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "completed_at",
             "cancelled_by_role",
             "cancellation_reason",
+            "checkout_confirmed_at",
             "created_at",
             "updated_at",
             "review",
@@ -136,6 +140,10 @@ class NannyRejectActionSerializer(serializers.Serializer):
 
 class EmptyActionSerializer(serializers.Serializer):
     pass
+
+
+class StartActionSerializer(serializers.Serializer):
+    pin = serializers.CharField(required=False, allow_blank=True, max_length=4)
 
 
 class CancelActionSerializer(serializers.Serializer):

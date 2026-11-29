@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/verification/", include("verification.urls")),
     path("api/bookings/", include("bookings.urls")),
     path("api/care/", include("care.urls")),
+    path("api/safety/", include("safety.urls")),
 ]
 
 if settings.DEBUG:

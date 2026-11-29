@@ -10,6 +10,8 @@ from rest_framework.test import APITestCase
 
 from profiles.models import NannyAvailability, create_role_profile_for_user
 
+from safety.services import check_record, confirm_checkout
+
 from .models import Booking, BookingMessage, Payment, Review, calculate_estimated_hours, calculate_estimated_total, shift_interval
 from .services import accept_booking, complete_booking, start_booking
 
@@ -101,6 +103,9 @@ class BookingAPITests(APITestCase):
                 end_time=time(18, 0),
                 is_available=True,
             )
+
+    def pin_for(self, booking):
+        return {"pin": check_record(booking).pin}
 
     def booking_payload(self, **overrides):
         payload = {
@@ -262,7 +267,7 @@ class BookingAPITests(APITestCase):
         booking = self.create_booking_record()
         accept_booking(booking)
         self.client.force_authenticate(self.nanny_user)
-        response = self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}))
+        response = self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}), self.pin_for(booking))
         booking.refresh_from_db()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(booking.status, Booking.Status.IN_PROGRESS)
@@ -272,7 +277,7 @@ class BookingAPITests(APITestCase):
         booking = self.create_booking_record()
         accept_booking(booking)
         self.client.force_authenticate(self.nanny_user)
-        self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}))
+        self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}), self.pin_for(booking))
         response = self.client.post(reverse("bookings:booking-complete", kwargs={"pk": booking.id}))
         booking.refresh_from_db()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -318,7 +323,7 @@ class BookingAPITests(APITestCase):
         booking = self.create_booking_record()
         accept_booking(booking)
         self.client.force_authenticate(self.nanny_user)
-        self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}))
+        self.client.post(reverse("bookings:booking-start", kwargs={"pk": booking.id}), self.pin_for(booking))
         self.client.post(reverse("bookings:booking-complete", kwargs={"pk": booking.id}))
         self.assertTrue(Booking.objects.filter(pk=booking.id, status=Booking.Status.COMPLETED).exists())
 
@@ -428,6 +433,7 @@ class BookingAPITests(APITestCase):
     def test_staff_can_refund_before_payout_or_mark_payout_paid(self):
         first_booking = self.completed_booking()
         second_booking = self.completed_booking()
+        confirm_checkout(second_booking)
         first_payment = Payment.objects.create(
             booking=first_booking,
             amount=first_booking.estimated_total,

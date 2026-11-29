@@ -1,5 +1,5 @@
 from rest_framework import generics, permissions, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.db import transaction
@@ -8,10 +8,11 @@ from decimal import Decimal, ROUND_HALF_UP
 import uuid
 
 from profiles.models import create_role_profile_for_user
+from safety.services import is_blocked, payout_blocker, verify_pin
 
 from .models import Booking, BookingMessage, Payment, Review
 from .permissions import IsParent, IsStaffOrBookingParticipant
-from .serializers import BookingCreateSerializer, BookingMessageCreateSerializer, BookingMessageSerializer, BookingSerializer, CancelActionSerializer, ConversationSerializer, EmptyActionSerializer, NannyRejectActionSerializer, PaymentSerializer, PublicReviewSerializer, ReviewSerializer
+from .serializers import BookingCreateSerializer, BookingMessageCreateSerializer, BookingMessageSerializer, BookingSerializer, CancelActionSerializer, ConversationSerializer, EmptyActionSerializer, NannyRejectActionSerializer, PaymentSerializer, PublicReviewSerializer, ReviewSerializer, StartActionSerializer
 from .services import accept_booking, cancel_booking, complete_booking, create_booking, recalculate_nanny_rating, reject_booking, start_booking
 
 
@@ -138,11 +139,19 @@ class CancelBookingView(BookingActionView):
 
 
 class StartBookingView(BookingActionView):
-    service_function = staticmethod(start_booking)
+    action_serializer_class = StartActionSerializer
 
     def validate_actor(self, user, booking):
         if not user.is_staff and booking.nanny.user_id != user.id:
             raise PermissionDenied("Only the assigned nanny or staff can start this booking.")
+
+    def perform_action(self, booking, validated_data):
+        # The parent's PIN proves the nanny arrived. Staff can start a booking without it.
+        if not self.request.user.is_staff and booking.status == Booking.Status.ACCEPTED:
+            error = verify_pin(booking, validated_data.get("pin", ""))
+            if error:
+                raise ValidationError({"pin": [error]})
+        return start_booking(booking)
 
 
 class CompleteBookingView(BookingActionView):
@@ -285,6 +294,9 @@ class AdminPaymentActionView(APIView):
                 return Response({"detail": "Only succeeded payments with pending payouts can be paid out."}, status=status.HTTP_400_BAD_REQUEST)
             if booking.status != Booking.Status.COMPLETED:
                 return Response({"detail": "Only completed bookings can be paid out."}, status=status.HTTP_400_BAD_REQUEST)
+            blocker = payout_blocker(booking)
+            if blocker:
+                return Response({"detail": blocker}, status=status.HTTP_400_BAD_REQUEST)
             payment.payout_status = Payment.PayoutStatus.PAID
             payment.payout_paid_at = timezone.now()
         else:
@@ -328,6 +340,8 @@ class BookingMessageListCreateView(APIView):
 
     def post(self, request, pk):
         booking = self.get_booking(request, pk)
+        if is_blocked(booking.parent.user, booking.nanny.user):
+            raise PermissionDenied("Messaging is off because one of you has blocked the other.")
         serializer = BookingMessageCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         message = BookingMessage.objects.create(

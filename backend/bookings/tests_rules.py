@@ -87,9 +87,9 @@ class BookingRuleTests(Base):
 
         for moment in (start - timedelta(minutes=31), end + timedelta(minutes=1)):
             self.clock.return_value = moment
-            self.assertEqual(self.client.post(url).status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertEqual(self.client.post(url, self.pin_for(booking)).status_code, status.HTTP_400_BAD_REQUEST)
         self.clock.return_value = start - timedelta(minutes=30)
-        self.assertEqual(self.client.post(url).status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.post(url, self.pin_for(booking)).status_code, status.HTTP_200_OK)
 
     def allow_overnight(self):
         NannyAvailability.objects.filter(nanny=self.nanny_user.nanny_profile).update(

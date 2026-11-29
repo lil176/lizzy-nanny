@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "verification",
     "bookings",
     "care",
+    "safety",
 ]
 
 

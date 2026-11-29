@@ -9,6 +9,7 @@ from rest_framework import serializers
 from bookings.models import Booking, calculate_estimated_hours, calculate_estimated_total, shift_interval
 from bookings.services import lock_nanny, validate_no_active_overlap
 from profiles.models import NannyProfile
+from safety.services import is_blocked
 
 from .models import CareRequest, NannyPresence, Offer
 
@@ -85,6 +86,8 @@ def submit_offer(request_id, nanny, rate, message=""):
     if not nanny.user.is_active or not nanny.user.is_verified:
         raise serializers.ValidationError({"detail": "Only verified nannies can make offers."})
     care_request = _locked_open_request(request_id)
+    if is_blocked(care_request.parent.user, nanny.user):
+        raise serializers.ValidationError({"detail": "This request is not available to you."})
     validate_no_active_overlap(nanny, care_request.booking_date, care_request.start_time, care_request.end_time)
     offer = care_request.offers.filter(nanny=nanny).first()
     if offer is None:
@@ -113,6 +116,8 @@ def accept_offer(offer):
     nanny = offer.nanny
     if not nanny.user.is_active or not nanny.user.is_verified:
         raise serializers.ValidationError({"detail": "This nanny can no longer take bookings."})
+    if is_blocked(care_request.parent.user, nanny.user):
+        raise serializers.ValidationError({"detail": "This offer is no longer available."})
     # Weekly availability is not checked: sending an offer is consent to these hours.
     validate_no_active_overlap(nanny, care_request.booking_date, care_request.start_time, care_request.end_time)
 
