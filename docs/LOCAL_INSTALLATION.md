@@ -68,7 +68,7 @@ The Django backend and React frontend are both included in the same repository. 
 From the repository root, confirm that the frontend directory is present:
 
 ```powershell
-Test-Path frontendpackage.json
+Test-Path frontend\package.json
 ```
 
 The result should be `True`.
@@ -227,7 +227,7 @@ When using port `8001`, also use port `8001` in the frontend environment file in
 Open a second terminal:
 
 ```powershell
-cd path\to\lizzy-nannyrontend
+cd path\to\lizzy-nanny\frontend
 Copy-Item .env.example .env.local
 ```
 
@@ -287,7 +287,7 @@ uv run python manage.py test
 Frontend:
 
 ```powershell
-cd path\to\lizzy-nannyrontend
+cd path\to\lizzy-nanny\frontend
 npm test -- --run
 npm run build
 ```
