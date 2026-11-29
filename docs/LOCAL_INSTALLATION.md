@@ -280,7 +280,7 @@ Both terminals must remain running:
 Backend:
 
 ```powershell
-cd path\to\lizzy-nannybackend
+cd path\to\lizzy-nanny\backend
 uv run python manage.py test
 ```
 
