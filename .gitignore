@@ -32,3 +32,6 @@ backend/media/*
 
 # Collected static files
 staticfiles/
+
+# Vercel local build output
+.vercel/

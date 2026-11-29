@@ -1,3 +1,4 @@
+import os
 from datetime import date, time
 from decimal import Decimal
 
@@ -69,8 +70,10 @@ class Command(BaseCommand):
                 "is_staff": True,
             },
         )
-        if reviewer_created or not reviewer.has_usable_password():
-            reviewer.set_password("DemoReviewer123!")
+        # The reviewer is staff, so it takes the private admin password when one is set.
+        admin_password = os.environ.get("DEMO_ADMIN_PASSWORD")
+        if admin_password or reviewer_created or not reviewer.has_usable_password():
+            reviewer.set_password(admin_password or "DemoReviewer123!")
             reviewer.save(update_fields=["password", "updated_at"])
 
         self.stdout.write(self.style.SUCCESS(f"Demo nanny ready: {user.email} (profile {profile.id})"))

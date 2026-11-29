@@ -1,3 +1,4 @@
+import os
 from datetime import date, time, timedelta
 from decimal import Decimal
 
@@ -8,6 +9,7 @@ from django.utils import timezone
 
 from bookings.models import Booking, BookingMessage, Payment, Review
 from bookings.services import accept_booking, complete_booking, recalculate_nanny_rating, start_booking
+from safety.services import confirm_checkout
 from profiles.models import (
     Language,
     NannyAvailability,
@@ -165,7 +167,9 @@ class Command(BaseCommand):
                 "is_superuser": True,
             },
         )
-        admin.set_password("UberAdmin123!")
+        # Set DEMO_ADMIN_PASSWORD before seeding anything reachable from the internet.
+        admin_password = os.environ.get("DEMO_ADMIN_PASSWORD")
+        admin.set_password(admin_password or "UberAdmin123!")
         admin.save(update_fields=["password", "updated_at"])
 
         base_date = timezone.localdate() + timedelta(days=14)
@@ -187,6 +191,7 @@ class Command(BaseCommand):
                 booking = accept_booking(booking)
                 booking = start_booking(booking, now=booking.scheduled_interval[0])
                 booking = complete_booking(booking)
+                confirm_checkout(booking)
             rating, comment = REVIEW_TEXTS[index]
             Review.objects.update_or_create(
                 booking=booking,
@@ -236,5 +241,6 @@ class Command(BaseCommand):
             )
 
         self.stdout.write(self.style.SUCCESS(f"Demo ecosystem ready: {len(nanny_profiles)} nannies, {len(parent_profiles)} parents."))
-        self.stdout.write(self.style.SUCCESS("Primary admin: admin@ubernanny.local / UberAdmin123!"))
+        shown = "the password in DEMO_ADMIN_PASSWORD" if admin_password else "UberAdmin123!"
+        self.stdout.write(self.style.SUCCESS(f"Primary admin: admin@ubernanny.local / {shown}"))
         self.stdout.write(self.style.SUCCESS("Demo parents use DemoParent123!; demo nannies use DemoNanny123!"))

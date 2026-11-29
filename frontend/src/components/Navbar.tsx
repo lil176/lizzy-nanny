@@ -74,7 +74,7 @@ export function Navbar() {
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/auth">Log in</Link>
+                <Link to="/auth" search={{ mode: "login" }}>Log in</Link>
               </Button>
               <Button asChild size="sm">
                 <Link to="/auth" search={{ mode: "register" }}>
@@ -121,7 +121,7 @@ export function Navbar() {
                   <>
                     <SheetClose asChild>
                       <Button asChild variant="outline">
-                        <Link to="/auth">Log in</Link>
+                        <Link to="/auth" search={{ mode: "login" }}>Log in</Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
