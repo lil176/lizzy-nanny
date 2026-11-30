@@ -57,13 +57,13 @@ Install these programs before cloning the project:
 Open PowerShell or a terminal in the folder where the project should be stored:
 
 ```powershell
-git clone https://github.com/tafyben/uber-nanny.git
-cd uber-nanny
+git clone https://github.com/lil176/lizzy-nanny.git
+cd lizzy-nanny\SafeNest
 ```
 
 ## 3. Confirm that the React frontend was included
 
-The Django backend and React frontend are both included in the same `tafyben/uber-nanny` repository. No second repository or submodule command is required.
+The Django backend and React frontend are both included in the same `lil176/lizzy-nanny` repository. No second repository or submodule command is required.
 
 From the project root, confirm that the frontend directory is present:
 
