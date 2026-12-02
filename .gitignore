@@ -35,3 +35,6 @@ staticfiles/
 
 # Vercel local build output
 .vercel/
+
+# Windows folder metadata
+desktop.ini
