@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    BioDraftView,
     CurrentProfileView,
     MyAvailabilityDetailView,
     MyAvailabilityListCreateView,
@@ -20,6 +21,7 @@ app_name = "profiles"
 
 urlpatterns = [
     path("me/", CurrentProfileView.as_view(), name="me"),
+    path("me/bio-draft/", BioDraftView.as_view(), name="bio-draft"),
     path("me/availability/", MyAvailabilityListCreateView.as_view(), name="my-availability"),
     path("me/availability/<int:pk>/", MyAvailabilityDetailView.as_view(), name="my-availability-detail"),
     path("me/qualifications/", MyQualificationListCreateView.as_view(), name="my-qualifications"),

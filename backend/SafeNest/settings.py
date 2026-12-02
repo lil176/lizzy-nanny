@@ -153,6 +153,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "password_reset": "5/hour",
         "password_reset_confirm": "10/hour",
+        "ai_bio": "10/hour",
     },
 }
 
@@ -245,3 +246,8 @@ CORS_ALLOWED_ORIGINS = config(
 
 # Default primary key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# AI bio drafting (Claude API). Leave the key empty to disable the feature.
+ANTHROPIC_API_KEY = config("ANTHROPIC_API_KEY", default="")
+AI_MODEL = config("AI_MODEL", default="claude-haiku-5-5")

@@ -31,3 +31,21 @@ describe("session cleanup", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("requestBioDraft", () => {
+  it("POSTs to the bio-draft endpoint", async () => {
+    const { requestBioDraft } = await import("./api");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ draft: "Hi", ai_generated: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await requestBioDraft();
+    expect(result.draft).toBe("Hi");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/api/profiles/me/bio-draft/");
+    expect(fetchMock.mock.calls[0][1].method).toBe("POST");
+    vi.unstubAllGlobals();
+  });
+});

@@ -151,6 +151,8 @@ The database password must match the password used in step 4. Never commit the c
 
 For a quick local authentication/UI check without PostgreSQL, set `DB_ENGINE=sqlite` in `.env` and remove the `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` entries. Django creates `db.sqlite3` automatically. PostgreSQL remains the default and is recommended for the full backend.
 
+Optional: to enable the "Draft with AI" bio writer, add `ANTHROPIC_API_KEY=<your key>` to `.env` (and optionally `AI_MODEL`). Without a key the rest of the app works and the button shows a friendly error.
+
 ## 6. Install the Django dependencies
 
 From the `backend` folder:

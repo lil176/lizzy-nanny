@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, FileCheck, Save, Trash2, Upload } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, FileCheck, Save, Sparkles, Trash2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ProtectedPage } from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import {
 } from "@/lib/nanny-operations";
 import { useLanguages, useSkills } from "@/lib/marketplace";
 import { toast } from "sonner";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorMessage, requestBioDraft } from "@/lib/api";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,6 +60,9 @@ function NannyProfileSettings() {
   const submitVerification = useSubmitVerification();
   const createQualification = useCreateQualification();
   const deleteQualification = useDeleteQualification();
+  const bioRef = useRef<HTMLTextAreaElement>(null);
+  const [draftingBio, setDraftingBio] = useState(false);
+  const [bioIsAiDraft, setBioIsAiDraft] = useState(false);
   const [day, setDay] = useState("monday");
   const [start, setStart] = useState("08:00");
   const [end, setEnd] = useState("18:00");
@@ -91,6 +94,20 @@ function NannyProfileSettings() {
       });
       toast.success("Profile saved.");
     } catch (error) { toast.error(apiErrorMessage(error, "Could not save profile.")); }
+  };
+
+  const draftBio = async () => {
+    setDraftingBio(true);
+    try {
+      const result = await requestBioDraft();
+      if (bioRef.current) bioRef.current.value = result.draft;
+      setBioIsAiDraft(true);
+      toast.success("AI draft added. Review and edit it, then save your profile.");
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Could not draft a bio right now."));
+    } finally {
+      setDraftingBio(false);
+    }
   };
 
   const addAvailability = async () => {
@@ -159,7 +176,20 @@ function NannyProfileSettings() {
         <form onSubmit={saveProfile} className="space-y-4 rounded-3xl border bg-card p-6 shadow-soft">
           <h2 className="text-xl font-semibold">Public profile</h2>
           <ProfilePhotoUploader currentPhoto={profile.profile_photo} label="Public nanny photo" />
-          <div className="space-y-2"><Label htmlFor="bio">About you</Label><Textarea id="bio" name="bio" defaultValue={profile.bio} /></div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="bio">About you</Label>
+              <Button type="button" variant="outline" size="sm" onClick={draftBio} disabled={draftingBio}>
+                <Sparkles className="mr-1 h-4 w-4" />{draftingBio ? "Drafting..." : "Draft with AI"}
+              </Button>
+            </div>
+            <Textarea id="bio" name="bio" ref={bioRef} defaultValue={profile.bio} rows={6} onChange={() => setBioIsAiDraft(false)} />
+            <p className="text-xs text-muted-foreground">
+              {bioIsAiDraft
+                ? "AI-generated draft: check every detail is true and edit it before saving. Not saved yet."
+                : "The AI uses only your experience, skills, languages and service area. It never sees your name, date of birth or documents."}
+            </p>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="date_of_birth">Date of birth</Label><Input id="date_of_birth" name="date_of_birth" type="date" defaultValue={profile.date_of_birth || ""} /><p className="text-xs text-muted-foreground">Private. Parents see only an age range.</p></div>
             <div className="space-y-2"><Label htmlFor="service_area">Service area</Label><Input id="service_area" name="service_area" defaultValue={profile.service_area} placeholder="For example: Avondale, Harare" /><p className="text-xs text-muted-foreground">Use a suburb or district, never your street address.</p></div>

@@ -1,4 +1,5 @@
 from datetime import date, time
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -364,3 +365,49 @@ class ProfileAPITests(APITestCase):
         response = self.client.get(reverse("profiles:me"))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(response.data["detail"], "No role-specific profile exists for admin users.")
+
+
+class BioDraftTests(APITestCase):
+    def setUp(self):
+        self.nanny = User.objects.create_user(
+            email="secretnanny@example.com", password="StrongPass123!",
+            first_name="Secretfirst", last_name="Secretlast", role=User.Role.NANNY,
+        )
+        self.parent = User.objects.create_user(
+            email="p@example.com", password="StrongPass123!", role=User.Role.PARENT,
+        )
+        create_role_profile_for_user(self.nanny)
+        profile = self.nanny.nanny_profile
+        profile.experience_years = 4
+        profile.service_area = "Avondale, Harare"
+        profile.date_of_birth = date(1990, 5, 17)
+        profile.save()
+        self.url = reverse("profiles:bio-draft")
+
+    def test_nanny_gets_draft_without_sensitive_data(self):
+        captured = {}
+
+        def fake_post(payload):
+            captured.update(payload)
+            return {"content": [{"type": "text", "text": "Hello, I am a caring nanny."}]}
+
+        self.client.force_authenticate(self.nanny)
+        with self.settings(ANTHROPIC_API_KEY="test-key"), patch("profiles.ai._post_message", side_effect=fake_post):
+            response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["draft"], "Hello, I am a caring nanny.")
+        sent = str(captured["messages"]) + captured["system"]
+        for secret in ("Secretfirst", "Secretlast", "secretnanny@example.com", "1990"):
+            self.assertNotIn(secret, sent)
+        self.assertIn("Avondale", sent)
+
+    def test_parent_forbidden_and_anonymous_rejected(self):
+        self.assertEqual(self.client.post(self.url).status_code, 401)
+        self.client.force_authenticate(self.parent)
+        self.assertEqual(self.client.post(self.url).status_code, 403)
+
+    def test_missing_key_returns_503(self):
+        self.client.force_authenticate(self.nanny)
+        with self.settings(ANTHROPIC_API_KEY=""):
+            response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 503)

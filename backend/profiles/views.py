@@ -2,8 +2,10 @@ from django.db.models import Prefetch
 from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .ai import AIUnavailable, draft_bio
 from .models import Language, NannyAvailability, NannyProfile, NannyQualification, ParentFavourite, ParentProfile, Skill, create_role_profile_for_user
 from .permissions import IsNannyUser, IsParentUser
 from .serializers import (
@@ -204,3 +206,19 @@ class PublicNannyDetailView(generics.RetrieveAPIView):
             .select_related("user")
             .prefetch_related("skills", "languages", "qualifications", Prefetch("availability_entries", queryset=NannyAvailability.objects.all()))
         )
+
+
+class BioDraftView(APIView):
+    """Return an AI-drafted bio suggestion. Nothing is saved."""
+
+    permission_classes = [permissions.IsAuthenticated, IsNannyUser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ai_bio"
+
+    def post(self, request):
+        profile = request.user.nanny_profile
+        try:
+            draft = draft_bio(profile)
+        except AIUnavailable as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"draft": draft, "ai_generated": True})

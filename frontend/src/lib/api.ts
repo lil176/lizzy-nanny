@@ -132,6 +132,16 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, retry 
   return (await parseResponse(response)) as T;
 }
 
+export interface BioDraft {
+  draft: string;
+  ai_generated: boolean;
+}
+
+/** Ask the backend for an AI-drafted bio. Nothing is saved server-side. */
+export function requestBioDraft() {
+  return apiRequest<BioDraft>("/api/profiles/me/bio-draft/", { method: "POST" });
+}
+
 export async function apiBlobRequest(path: string): Promise<Blob> {
   const response = await authenticatedResponse(path);
   if (!response.ok) {

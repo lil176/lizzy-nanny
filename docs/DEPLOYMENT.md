@@ -33,6 +33,7 @@ Import the repository and leave Root Directory at the repository root.
 | `DB_SSLMODE` | `require` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | From the storage provider |
 | `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL` | If the provider requires them |
+| `ANTHROPIC_API_KEY` | Optional. Enables the "Draft with AI" nanny bio writer; keep it secret |
 | `FRONTEND_URL` | Your site's URL; password reset links point here |
 | `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | From the email provider |

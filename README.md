@@ -57,6 +57,8 @@ DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 DB_ENGINE=sqlite
 CORS_ALLOWED_ORIGINS=http://127.0.0.1:8080,http://localhost:8080
+# Optional: enables the "Draft with AI" bio writer (see AI integration)
+ANTHROPIC_API_KEY=
 ```
 
 Install dependencies, create the database tables, and optionally load demo data:
@@ -112,24 +114,39 @@ After starting both services and loading demo data:
 3. Register or sign in as a parent and submit a booking request.
 4. Visit `/dashboard` to see the parent's bookings.
 5. Sign in as a demo nanny and use `/nanny-dashboard` or `/nanny-profile` to manage bookings, profile, and verification.
-6. Sign in with a local staff demo account and visit `/admin` to review verification submissions.
+6. As a nanny on `/nanny-profile`, click **Draft with AI** to generate a bio draft (requires `ANTHROPIC_API_KEY`), edit it, and save.
+7. Sign in with a local staff demo account and visit `/admin` to review verification submissions.
 
-Demo account credentials are listed in [docs/LOCAL_INSTALLATION.md](docs/LOCAL_INSTALLATION.md) and should only be used for local development. Dedicated product screenshots are not currently included, so these steps serve as the short demo.
+Demo account credentials are listed in [docs/LOCAL_INSTALLATION.md](docs/LOCAL_INSTALLATION.md) and should only be used for local development. Screenshots: add images to `docs/screenshots/` and link them here before submission.
 
 ## AI integration
 
-**This project does not currently integrate an AI model or AI API.** It does not send user data to OpenAI, Google, Anthropic, or another generative-AI provider. AI is not used to rank nannies, assess caregiver suitability, review identity documents, approve users, or make booking decisions. The application does not provide AI-generated childcare advice.
+SafeNest includes one AI feature: a **nanny bio writer**.
 
-There are no AI API keys or AI-powered features to configure. The current nanny discovery and verification features use application data and staff review. Any future AI feature should be clearly identified and tested before it is introduced, and must not replace human verification or make safety-critical decisions on its own.
+- **What it does:** on `/nanny-profile`, a nanny clicks **Draft with AI** next to "About you". The backend asks the Claude API (Anthropic Messages API, default model `claude-haiku-5-5`, configurable with `AI_MODEL`) to write a short first-person bio. The draft appears in the text box for the nanny to edit; **nothing is saved until the nanny presses Save**.
+- **Endpoint:** `POST /api/profiles/me/bio-draft/` (nanny only, rate limited to 10 requests per hour). Code: [backend/profiles/ai.py](backend/profiles/ai.py).
+- **Data sent to the provider:** years of experience, skill names, language names, coarse service area, and the nanny's existing bio text if present. **Never sent:** name, email, phone, date of birth, coordinates, addresses, identity documents, or anything about children or parents.
+- **Setup:** set `ANTHROPIC_API_KEY` in `backend/.env` (never commit it). With no key, the app works normally and the button reports that AI drafting is unavailable.
+- **Limitations:** drafts can be generic, repetitive or factually wrong; the nanny must verify every statement. Output is English only, depends on a third-party service being reachable, and is capped by a per-user rate limit. AI text is labelled "AI-generated draft" in the UI until edited.
+- **Not used for:** ranking nannies, assessing suitability, reviewing identity documents, approving users, booking decisions, or childcare advice.
+
+### With more time, SafeNest could add
+
+- **Parent match explainer:** parents describe their needs in plain language and receive a summary of which listed nannies fit and why, without ranking for safety.
+- **Booking message assistant:** suggested replies in booking chat that the user reviews and sends manually.
+- **Staff verification assistant:** flag unreadable or mismatched ID photos for a human reviewer. It would only prioritise or annotate, never approve or reject.
+- **Content moderation:** screen bios and messages for contact-detail sharing or unsafe content, with human appeal.
+- **Evaluation and safeguards:** bias testing across languages and backgrounds, logging of AI usage without personal data, translation to local languages, and caching to reduce cost.
 
 ## Ethical and responsible AI
 
-Since AI is not currently used, SafeNest does not make AI-based decisions or create AI-based user profiles. The application does handle sensitive information, including household contact details and identity-verification documents:
+AI in SafeNest is limited to drafting assistance. The application handles sensitive information, including household contact details and identity-verification documents:
 
-- Collect and access personal information only for the childcare and verification workflows for which it is needed.
-- Keep identity documents and private profile details access-controlled. Do not include them in public demos, screenshots, logs, or prompts to external AI services.
-- Be transparent that a profile or verification status is a limited platform signal, not a guarantee of safety or quality. Parents should make their own decisions and follow appropriate safeguarding practices.
-- Before adding AI, disclose its purpose and limitations, minimize and protect input data, evaluate for bias and unequal outcomes, and provide human review and a way to challenge consequential decisions. AI must never be the sole basis for caregiver approval, rejection, or ranking.
+- **Human in control:** AI never publishes, approves or decides anything. The nanny reviews, edits and saves the text, and staff alone verify identity.
+- **Data minimisation:** only the non-sensitive public profile fields listed above are sent to the AI provider. Identity documents, private details and personal identifiers are never included in prompts, logs, demos or screenshots.
+- **Transparency:** the UI states that a draft is AI-generated and not yet saved, and explains what data the AI sees. A profile or verification status is a limited platform signal, not a guarantee of safety or quality; parents should make their own decisions and follow appropriate safeguarding practices.
+- **Honesty:** the prompt forbids invented qualifications and safety guarantees, but models can still err, which is why review is mandatory.
+- **Fairness and future AI:** before adding any further AI, disclose its purpose and limitations, minimise input data, evaluate for bias and unequal outcomes, and provide human review and a way to challenge consequential decisions. AI must never be the sole basis for caregiver approval, rejection or ranking.
 
 ## Further documentation
 
